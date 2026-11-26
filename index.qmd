@@ -531,3 +531,135 @@ The newly established IC role is currently responsible for triaging CVE trackers
 :::{.fragment}
 - validates image build candidates by running the ODH tests
 :::
+
+# Part 3: Case studies
+
+## :one: Python Markdown ...
+
+:memo: Jira tracker: [RHAI-17608](https://redhat.atlassian.net/browse/RHAI-17608)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- devtestops jira bot concluded that the affected range was `>= 3.0, <= 3.11.2`
+:::
+
+:::{.fragment}
+- [MR](https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1893) was made to update the package on fondue, but the AIPCC review bot has correctly spotted that this update only [partially resolved the CVE](https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1893#note_4209418463)
+:::
+
+:::{.fragment}
+- the dependency repo was missing `SECURITY.md` file and was not clear how to contact maintainers over security issues; moreover
+:::
+
+:::{.fragment}
+- there were disagreements upstream on how to proceed with the fix leading to discussions about [the future of this package](https://github.com/Python-Markdown/markdown/issues/1689)
+:::
+
+:::{.fragment}
+- after speaking to ProdSec, we opted to bump the package to land the partial fix; especially sincemost scanners won’t detect the CVE in general based on the public databases info ...
+:::
+
+## :two: Container image health ...
+
+:memo: Jira tracker: [RHAI-13597](https://redhat.atlassian.net/browse/RHAI-13597)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- CIH iniative required bumping a base image and regenerating requirements against latest AIPCC index; see [PR](https://github.com/red-hat-data-services/NeMo-Guardrails/pull/441)
+:::
+
+:::{.fragment}
+- newly generated requirements included `preshed` compiled with an incorrect version of Cython, making the entire `detect sensitive data` rail unusable; upstream `preshed` did not specify cython upper limit on the build requirements of preshed
+:::
+
+:::{.fragment}
+- MR was needed in the fondue repo to build `preshed` with the correct version of Cython; see [MR](https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1693)
+:::
+
+## :three: eMudhra ...
+
+:memo: Jira tracker: [RHAI-49309](https://redhat.atlassian.net/browse/RHAI-49309)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- component teams were told to update base images and at minimum update:
+  - certifi >= 2026.10.19
+  - pip >= 26.2.2
+  - uv >= 0.13.4
+:::
+
+:::{.fragment}
+- later on, it turned out that more needed to be done to fully address this CVE, e.g it was needed to replace `botocore`, `ibm-botocore`, `grpcio` cert bundles, e.g see this [PR](https://github.com/red-hat-data-services/lm-evaluation-harness/pull/1043)
+:::
+
+:::{.fragment}
+- however, PRs were merged without validation and broke the builds as it was assumed vendored certificate files always existed and copied the RHEL trust store over them; see the following [PR](https://github.com/red-hat-data-services/llama-stack-provider-trustyai-garak/pull/844) and [PR](https://github.com/red-hat-data-services/lm-evaluation-harness/pull/1044/changes) as suggested fixes
+:::
+
+## :five: code execution when processing a malicious <MODEL NAME> model {.scrollable}
+
+:memo: Jira tracker: [RHOAIENG-42981](https://redhat.atlassian.net/browse/RHOAIENG-42981)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- The original advisory states that the only salient mitigation strategy is to restrict interaction with the product and there appears to be [no mitigation](https://www.zerodayinitiative.com/advisories/ZDI-25-1145/)
+:::
+
+:::{.fragment}
+- transformers stayed radio silent on this, e.g. see this [GH issue](https://github.com/huggingface/transformers/issues/47801)
+:::
+
+:::{.fragment}
+- no one really knew how to mitigate against this CVE, e.g. many teams simply stated `don't use malicious models`, e.g. see this tracker [RHOAIENG-42817](https://redhat.atlassian.net/browse/RHOAIENG-42817)
+:::
+
+:::{.fragment}
+- we got ProdSec to carry out a deeper analysis, which concluded the following:
+
+```{ojs}
+//| echo: false
+data = FileAttachment("img/table.tsv").tsv({ typed: true })
+
+Inputs.table(data)
+```
+:::
+
+## :six: aiohttp ...
+
+:memo: Jira tracker: [RHOAIENG-42982](https://redhat.atlassian.net/browse/RHOAIENG-80673)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- this seemed like a bread and butter CVE to be addressed by simply upgrading the `aiohttp` dependency
+:::
+
+:::{.fragment}
+- but bumping `aiohttp >=3.14` introduced an incompatibility with `aioresponses` dependency (see [GH issue](https://github.com/joyfulhouse/pylxpweb/issues/189)) which was used for some of the CI tests
+:::
+
+:::{.fragment}
+- the PR to resolve this CVE had to be merged with a temporary workaround to disable the tests that used `aioresponses` dependency, e.g. see this [PR](https://github.com/red-hat-data-services/NeMo-Guardrails/pull/403)
+:::
+
+## :seven: transformers (again)...
+
+:memo: Jira tracker: [RHOAIENG-42679](https://redhat.atlassian.net/browse/RHOAIENG-66232)
+
+__What made this case interesting__:
+
+:::{.fragment}
+- this seemed like a bread and butter CVE to be addressed by simply upgrading the `transformers` dependency, but the upgrade was from 4.x to 5.x 
+:::
+
+:::{.fragment}
+- plenty of validation was done prior to merging [the PR](https://github.com/red-hat-data-services/guardrails-detectors/pull/560) to ensure that the upgrade did not break anything
+:::
+
+:::{.fragment}
+- in this case, there was no major breakage, but in other cases, the upgrade might have been more disruptive
+:::

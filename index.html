@@ -185,6 +185,8 @@
       margin-right: 0; 
     }
   </style>
+  <script type="module" src="index_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+  <link href="index_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 </head>
 <body class="quarto-dark">
   <div class="reveal">
@@ -691,6 +693,170 @@
 <li>validates image build candidates by running the ODH tests</li>
 </ul>
 </div>
+</section></section>
+<section>
+<section id="part-3-case-studies" class="title-slide slide level1 center">
+<h1>Part 3: Case studies</h1>
+
+</section>
+<section id="python-markdown" class="slide level2">
+<h2><span class="emoji" data-emoji="one">1️⃣</span> Python Markdown …</h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHAI-17608">RHAI-17608</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>devtestops jira bot concluded that the affected range was <code>&gt;= 3.0, &lt;= 3.11.2</code></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li><a href="https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1893">MR</a> was made to update the package on fondue, but the AIPCC review bot has correctly spotted that this update only <a href="https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1893#note_4209418463">partially resolved the CVE</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>the dependency repo was missing <code>SECURITY.md</code> file and was not clear how to contact maintainers over security issues; moreover</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>there were disagreements upstream on how to proceed with the fix leading to discussions about <a href="https://github.com/Python-Markdown/markdown/issues/1689">the future of this package</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>after speaking to ProdSec, we opted to bump the package to land the partial fix; especially sincemost scanners won’t detect the CVE in general based on the public databases info …</li>
+</ul>
+</div>
+</section>
+<section id="container-image-health" class="slide level2">
+<h2><span class="emoji" data-emoji="two">2️⃣</span> Container image health …</h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHAI-13597">RHAI-13597</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>CIH iniative required bumping a base image and regenerating requirements against latest AIPCC index; see <a href="https://github.com/red-hat-data-services/NeMo-Guardrails/pull/441">PR</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>newly generated requirements included <code>preshed</code> compiled with an incorrect version of Cython, making the entire <code>detect sensitive data</code> rail unusable; upstream <code>preshed</code> did not specify cython upper limit on the build requirements of preshed</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>MR was needed in the fondue repo to build <code>preshed</code> with the correct version of Cython; see <a href="https://gitlab.com/redhat/rhel-ai/wheels/fondue/-/merge_requests/1693">MR</a></li>
+</ul>
+</div>
+</section>
+<section id="emudhra" class="slide level2">
+<h2><span class="emoji" data-emoji="three">3️⃣</span> eMudhra …</h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHAI-49309">RHAI-49309</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>component teams were told to update base images and at minimum update:
+<ul>
+<li>certifi &gt;= 2026.10.19</li>
+<li>pip &gt;= 26.2.2</li>
+<li>uv &gt;= 0.13.4</li>
+</ul></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>later on, it turned out that more needed to be done to fully address this CVE, e.g it was needed to replace <code>botocore</code>, <code>ibm-botocore</code>, <code>grpcio</code> cert bundles, e.g see this <a href="https://github.com/red-hat-data-services/lm-evaluation-harness/pull/1043">PR</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>however, PRs were merged without validation and broke the builds as it was assumed vendored certificate files always existed and copied the RHEL trust store over them; see the following <a href="https://github.com/red-hat-data-services/llama-stack-provider-trustyai-garak/pull/844">PR</a> and <a href="https://github.com/red-hat-data-services/lm-evaluation-harness/pull/1044/changes">PR</a> as suggested fixes</li>
+</ul>
+</div>
+</section>
+<section id="code-execution-when-processing-a-malicious-model" class="slide level2 scrollable">
+<h2><span class="emoji" data-emoji="five">5️⃣</span> code execution when processing a malicious <model name=""> model</model></h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHOAIENG-42981">RHOAIENG-42981</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>The original advisory states that the only salient mitigation strategy is to restrict interaction with the product and there appears to be <a href="https://www.zerodayinitiative.com/advisories/ZDI-25-1145/">no mitigation</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>transformers stayed radio silent on this, e.g.&nbsp;see this <a href="https://github.com/huggingface/transformers/issues/47801">GH issue</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>no one really knew how to mitigate against this CVE, e.g.&nbsp;many teams simply stated <code>don't use malicious models</code>, e.g.&nbsp;see this tracker <a href="https://redhat.atlassian.net/browse/RHOAIENG-42817">RHOAIENG-42817</a></li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>we got ProdSec to carry out a deeper analysis, which concluded the following:</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb7" data-startfrom="625" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 624;"><span id="cb7-625"><a href=""></a>data <span class="op">=</span> <span class="fu">FileAttachment</span>(<span class="st">"img/table.tsv"</span>)<span class="op">.</span><span class="fu">tsv</span>({ <span class="dt">typed</span><span class="op">:</span> <span class="kw">true</span> })</span>
+<span id="cb7-626"><a href=""></a></span>
+<span id="cb7-627"><a href=""></a>Inputs<span class="op">.</span><span class="fu">table</span>(data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="aiohttp" class="slide level2">
+<h2><span class="emoji" data-emoji="six">6️⃣</span> aiohttp …</h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHOAIENG-80673">RHOAIENG-42982</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>this seemed like a bread and butter CVE to be addressed by simply upgrading the <code>aiohttp</code> dependency</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>but bumping <code>aiohttp &gt;=3.14</code> introduced an incompatibility with <code>aioresponses</code> dependency (see <a href="https://github.com/joyfulhouse/pylxpweb/issues/189">GH issue</a>) which was used for some of the CI tests</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>the PR to resolve this CVE had to be merged with a temporary workaround to disable the tests that used <code>aioresponses</code> dependency, e.g.&nbsp;see this <a href="https://github.com/red-hat-data-services/NeMo-Guardrails/pull/403">PR</a></li>
+</ul>
+</div>
+</section>
+<section id="transformers-again" class="slide level2">
+<h2><span class="emoji" data-emoji="seven">7️⃣</span> transformers (again)…</h2>
+<p><span class="emoji" data-emoji="memo">📝</span> Jira tracker: <a href="https://redhat.atlassian.net/browse/RHOAIENG-66232">RHOAIENG-42679</a></p>
+<p><strong>What made this case interesting</strong>:</p>
+<div class="fragment">
+<ul>
+<li>this seemed like a bread and butter CVE to be addressed by simply upgrading the <code>transformers</code> dependency, but the upgrade was from 4.x to 5.x</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>plenty of validation was done prior to merging <a href="https://github.com/red-hat-data-services/guardrails-detectors/pull/560">the PR</a> to ensure that the upgrade did not break anything</li>
+</ul>
+</div>
+<div class="fragment">
+<ul>
+<li>in this case, there was no major breakage, but in other cases, the upgrade might have been more disruptive</li>
+</ul>
+</div>
 
 </section></section>
     </div>
@@ -907,6 +1073,17 @@
           RevealZoom
         ]
       });
+    </script>
+    <script type="ojs-module-contents">
+    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImRhdGEgPSBGaWxlQXR0YWNobWVudChcImltZy90YWJsZS50c3ZcIikudHN2KHsgdHlwZWQ6IHRydWUgfSlcblxuSW5wdXRzLnRhYmxlKGRhdGEpXG4ifV19
+    </script>
+    <script type="module">
+    if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+    window._ojs.paths.runtimeToDoc = "../../..";
+    window._ojs.paths.runtimeToRoot = "../../..";
+    window._ojs.paths.docToRoot = "";
+    window._ojs.selfContained = false;
+    window._ojs.runtime.interpretFromScriptTags();
     </script>
     <script id="quarto-html-after-body" type="application/javascript">
     window.document.addEventListener("DOMContentLoaded", function (event) {
