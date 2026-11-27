@@ -560,14 +560,14 @@ __What made this case interesting__:
 - after speaking to ProdSec, we opted to bump the package to land the partial fix; especially sincemost scanners won’t detect the CVE in general based on the public databases info ...
 :::
 
-## :two: Container image health ...
+## :two: container health index (CHI) ...
 
 :memo: Jira tracker: [RHAI-13597](https://redhat.atlassian.net/browse/RHAI-13597)
 
 __What made this case interesting__:
 
 :::{.fragment}
-- CIH iniative required bumping a base image and regenerating requirements against latest AIPCC index; see [PR](https://github.com/red-hat-data-services/NeMo-Guardrails/pull/441)
+- CHI iniative required bumping a base image and regenerating requirements against latest AIPCC index; see [PR](https://github.com/red-hat-data-services/NeMo-Guardrails/pull/441)
 :::
 
 :::{.fragment}
@@ -599,7 +599,7 @@ __What made this case interesting__:
 - however, PRs were merged without validation and broke the builds as it was assumed vendored certificate files always existed and copied the RHEL trust store over them; see the following [PR](https://github.com/red-hat-data-services/llama-stack-provider-trustyai-garak/pull/844) and [PR](https://github.com/red-hat-data-services/lm-evaluation-harness/pull/1044/changes) as suggested fixes
 :::
 
-## :five: code execution when processing a malicious <MODEL NAME> model {.scrollable}
+## :four: code execution when processing a malicious <MODEL NAME> model {.scrollable}
 
 :memo: Jira tracker: [RHOAIENG-42981](https://redhat.atlassian.net/browse/RHOAIENG-42981)
 
@@ -628,7 +628,7 @@ Inputs.table(data)
 ```
 :::
 
-## :six: aiohttp ...
+## :five: aiohttp ...
 
 :memo: Jira tracker: [RHOAIENG-42982](https://redhat.atlassian.net/browse/RHOAIENG-80673)
 
@@ -646,7 +646,7 @@ __What made this case interesting__:
 - the PR to resolve this CVE had to be merged with a temporary workaround to disable the tests that used `aioresponses` dependency, e.g. see this [PR](https://github.com/red-hat-data-services/NeMo-Guardrails/pull/403)
 :::
 
-## :seven: transformers (again)...
+## :six: transformers (again)...
 
 :memo: Jira tracker: [RHOAIENG-42679](https://redhat.atlassian.net/browse/RHOAIENG-66232)
 
